@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>油漆桶上的平米数 - 室内刷漆用量计算器</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .header h1 { font-size: 32px; margin-bottom: 8px; }
+    .header p { opacity: 0.9; font-size: 16px; }
+    .content { padding: 24px; }
+    .section { margin-bottom: 24px; }
+    .section-title { 
+      font-size: 18px; 
+      font-weight: 600; 
+      margin-bottom: 12px; 
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: #f5576c;
+      margin-right: 8px;
+      border-radius: 2px;
+    }
+    .input-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+    .field label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field input, .field select {
+      padding: 10px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #f5576c;
+      box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+    }
+    .field input::placeholder {
+      color: #9ca3af;
+    }
+    .checkbox-field {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #f9fafb;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .checkbox-field input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    .checkbox-field label {
+      font-size: 15px;
+      color: #374151;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .opening-item {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .opening-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .opening-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+    .btn-add {
+      background: #10b981;
+      color: white;
+      margin-top: 8px;
+    }
+    .btn-add:hover {
+      background: #059669;
+    }
+    .results {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 24px;
+      color: white;
+      margin-top: 24px;
+    }
+    .results h3 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .result-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .result-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+    .result-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .result-unit {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-left: 4px;
+    }
+    .recommendations {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .recommendations h4 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .recommendations ul {
+      list-style: none;
+    }
+    .recommendations li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .recommendations li::before {
+      content: '•';
+      position: absolute;
+      left: 8px;
+      font-size: 18px;
+    }
+    .export-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .export-buttons .btn {
+      width: 100%;
+    }
+    .warning {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+      color: #92400e;
+      font-size: 14px;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 13px;
+      border-top: 1px solid #e5e7eb;
+    }
+    @media (max-width: 768px) {
+      .content { padding: 16px; }
+      .header h1 { font-size: 24px; }
+      .input-group {
+        grid-template-columns: 1fr;
+      }
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 375px) {
+      body { padding: 10px; }
+      .header { padding: 24px 16px; }
+      .content { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎨 油漆桶上的平米数</h1>
+      <p>准确计算室内刷漆所需涂料用量，避免买多或买少</p>
+    </div>
+
+    <div class="content">
+      <!-- Room Dimensions -->
+      <div class="section">
+        <div class="section-title">房间尺寸</div>
+        <div class="input-group">
+          <div class="field">
+            <label for="length">长度 (米)</label>
+            <input type="number" id="length" step="0.1" min="0.1" max="50" placeholder="4.5">
+          </div>
+          <div class="field">
+            <label for="width">宽度 (米)</label>
+            <input type="number" id="width" step="0.1" min="0.1" max="50" placeholder="3.6">
+          </div>
+          <div class="field">
+            <label for="height">高度 (米)</label>
+            <input type="number" id="height" step="0.1" min="0.1" max="10" placeholder="2.8">
+          </div>
+        </div>
+        <div class="checkbox-field">
+          <input type="checkbox" id="paintCeiling">
+          <label for="paintCeiling">需要刷顶面（天花板）</label>
+        </div>
+      </div>
+
+      <!-- Doors -->
+      <div class="section">
+        <div class="section-title">门</div>
+        <div id="doors-container"></div>
+        <button class="btn btn-add" onclick="addDoor()">+ 添加门</button>
+      </div>
+
+      <!-- Windows -->
+      <div class="section">
+        <div class="section-title">窗</div>
+        <div id="windows-container"></div>
+        <button class="btn btn-add" onclick="addWindow()">+ 添加窗</button>
+      </div>
+
+      <!-- Paint Parameters -->
+      <div class="section">
+        <div class="section-title">涂料参数</div>
+        <div class="input-group">
+          <div class="field">
+            <label for="coverageRate">覆盖率 (m²/L)</label>
+            <input type="number" id="coverageRate" step="0.1" min="1" max="30" placeholder="10">
+          </div>
+          <div class="field">
+            <label for="coats">涂刷遍数</label>
+            <input type="number" id="coats" min="1" max="5" placeholder="2">
+          </div>
+          <div class="field">
+            <label for="bucketSize">桶规格 (升/桶)</label>
+            <select id="bucketSize">
+              <option value="0.5">0.5L (小样)</option>
+              <option value="1">1L</option>
+              <option value="2.5">2.5L</option>
+              <option value="5" selected>5L (常见)</option>
+              <option value="10">10L</option>
+              <option value="15">15L</option>
+              <option value="18">18L</option>
+              <option value="20">20L (大桶)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Cost -->
+      <div class="section">
+        <div class="section-title">成本计算（可选）</div>
+        <div class="input-group">
+          <div class="field">
+            <label for="pricePerLiter">单价 (元/升)</label>
+            <input type="number" id="pricePerLiter" step="0.1" min="0" placeholder="留空则不计算成本">
+          </div>
+          <div class="field">
+            <label for="pricePerBucket">或 单价 (元/桶)</label>
+            <input type="number" id="pricePerBucket" step="0.1" min="0" placeholder="优先使用元/升">
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculate Button -->
+      <div class="section">
+        <button class="btn btn-primary" onclick="calculate()" style="width: 100%; padding: 14px;">
+          🔢 计算用量
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div id="results-container"></div>
+    </div>
+
+    <div class="footer">
+      <p>💡 提示：输入会自动保存到本地，刷新页面后恢复</p>
+      <p style="margin-top: 8px; opacity: 0.7;">数据仅供参考，实际施工请咨询专业人士</p>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    // State management
+    let doors = [];
+    let windows = [];
+
+    // Initialize with default values
+    function init() {
+      // Load from localStorage or set defaults
+      const saved = localStorage.getItem('paintCalculatorState');
+      if (saved) {
+        const state = JSON.parse(saved);
+        document.getElementById('length').value = state.length || 4.5;
+        document.getElementById('width').value = state.width || 3.6;
+        document.getElementById('height').value = state.height || 2.8;
+        document.getElementById('paintCeiling').checked = state.paintCeiling || false;
+        document.getElementById('coverageRate').value = state.coverageRate || 10;
+        document.getElementById('coats').value = state.coats || 2;
+        document.getElementById('bucketSize').value = state.bucketSize || 5;
+        document.getElementById('pricePerLiter').value = state.pricePerLiter || '';
+        document.getElementById('pricePerBucket').value = state.pricePerBucket || '';
+        doors = state.doors || [{width: 0.9, height: 2.1, count: 1}];
+        windows = state.windows || [{width: 1.5, height: 1.5, count: 1}];
+      } else {
+        // Set defaults
+        document.getElementById('length').value = 4.5;
+        document.getElementById('width').value = 3.6;
+        document.getElementById('height').value = 2.8;
+        document.getElementById('coverageRate').value = 10;
+        document.getElementById('coats').value = 2;
+        document.getElementById('bucketSize').value = 5;
+        doors = [{width: 0.9, height: 2.1, count: 1}];
+        windows = [{width: 1.5, height: 1.5, count: 1}];
+      }
+      renderDoors();
+      renderWindows();
+      
+      // Auto-save on input
+      document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('change', saveState);
+      });
+    }
+
+    function saveState() {
+      const state = {
+        length: parseFloat(document.getElementById('length').value) || 4.5,
+        width: parseFloat(document.getElementById('width').value) || 3.6,
+        height: parseFloat(document.getElementById('height').value) || 2.8,
+        paintCeiling: document.getElementById('paintCeiling').checked,
+        coverageRate: parseFloat(document.getElementById('coverageRate').value) || 10,
+        coats: parseInt(document.getElementById('coats').value) || 2,
+        bucketSize: parseFloat(document.getElementById('bucketSize').value) || 5,
+        pricePerLiter: parseFloat(document.getElementById('pricePerLiter').value) || 0,
+        pricePerBucket: parseFloat(document.getElementById('pricePerBucket').value) || 0,
+        doors: doors,
+        windows: windows
+      };
+      localStorage.setItem('paintCalculatorState', JSON.stringify(state));
+    }
+
+    // Door management
+    function addDoor() {
+      doors.push({width: 0.9, height: 2.1, count: 1});
+      renderDoors();
+      saveState();
+    }
+
+    function removeDoor(index) {
+      doors.splice(index, 1);
+      renderDoors();
+      saveState();
+    }
+
+    function updateDoor(index, field, value) {
+      doors[index][field] = parseFloat(value) || 0;
+      saveState();
+    }
+
+    function renderDoors() {
+      const container = document.getElementById('doors-container');
+      container.innerHTML = doors.map((door, index) => `
+        <div class="opening-item">
+          <div class="opening-header">
+            <div class="opening-title">门 ${index + 1}</div>
+            <button class="btn btn-danger" onclick="removeDoor(${index})">删除</button>
+          </div>
+          <div class="input-group">
+            <div class="field">
+              <label>宽度 (米)</label>
+              <input type="number" step="0.1" min="0" value="${door.width}" 
+                     onchange="updateDoor(${index}, 'width', this.value)">
+            </div>
+            <div class="field">
+              <label>高度 (米)</label>
+              <input type="number" step="0.1" min="0" value="${door.height}" 
+                     onchange="updateDoor(${index}, 'height', this.value)">
+            </div>
+            <div class="field">
+              <label>数量</label>
+              <input type="number" min="0" value="${door.count}" 
+                     onchange="updateDoor(${index}, 'count', this.value)">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Window management
+    function addWindow() {
+      windows.push({width: 1.5, height: 1.5, count: 1});
+      renderWindows();
+      saveState();
+    }
+
+    function removeWindow(index) {
+      windows.splice(index, 1);
+      renderWindows();
+      saveState();
+    }
+
+    function updateWindow(index, field, value) {
+      windows[index][field] = parseFloat(value) || 0;
+      saveState();
+    }
+
+    function renderWindows() {
+      const container = document.getElementById('windows-container');
+      container.innerHTML = windows.map((window, index) => `
+        <div class="opening-item">
+          <div class="opening-header">
+            <div class="opening-title">窗 ${index + 1}</div>
+            <button class="btn btn-danger" onclick="removeWindow(${index})">删除</button>
+          </div>
+          <div class="input-group">
+            <div class="field">
+              <label>宽度 (米)</label>
+              <input type="number" step="0.1" min="0" value="${window.width}" 
+                     onchange="updateWindow(${index}, 'width', this.value)">
+            </div>
+            <div class="field">
+              <label>高度 (米)</label>
+              <input type="number" step="0.1" min="0" value="${window.height}" 
+                     onchange="updateWindow(${index}, 'height', this.value)">
+            </div>
+            <div class="field">
+              <label>数量</label>
+              <input type="number" min="0" value="${window.count}" 
+                     onchange="updateWindow(${index}, 'count', this.value)">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Calculate
+    let currentResults = null;
+
+    function calculate() {
+      try {
+        const input = {
+          room: {
+            length: parseFloat(document.getElementById('length').value) || 4.5,
+            width: parseFloat(document.getElementById('width').value) || 3.6,
+            height: parseFloat(document.getElementById('height').value) || 2.8,
+            paintCeiling: document.getElementById('paintCeiling').checked
+          },
+          doors: doors,
+          windows: windows,
+          coverageRate: parseFloat(document.getElementById('coverageRate').value) || 10,
+          coats: parseInt(document.getElementById('coats').value) || 2,
+          bucketSize: parseFloat(document.getElementById('bucketSize').value) || 5,
+          pricePerLiter: parseFloat(document.getElementById('pricePerLiter').value) || 0,
+          pricePerBucket: parseFloat(document.getElementById('pricePerBucket').value) || 0
+        };
+
+        currentResults = AppCore.calculate(input);
+        currentResults.input = input; // Store input for exports
+        renderResults(currentResults);
+      } catch (error) {
+        alert('计算错误：' + error.message);
+      }
+    }
+
+    function renderResults(results) {
+      const container = document.getElementById('results-container');
+      
+      let html = `
+        <div class="results">
+          <h3>📊 计算结果</h3>
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-label">净可刷面积</div>
+              <div class="result-value">${results.areas.net.toFixed(2)}<span class="result-unit">m²</span></div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">所需涂料</div>
+              <div class="result-value">${results.paint.litersNeeded.toFixed(2)}<span class="result-unit">L</span></div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">需购买</div>
+              <div class="result-value">${results.paint.bucketsNeeded}<span class="result-unit">桶</span></div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">剩余涂料</div>
+              <div class="result-value">${results.paint.leftoverLiters.toFixed(2)}<span class="result-unit">L</span></div>
+            </div>
+          </div>
+      `;
+
+      if (results.cost) {
+        html += `
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-label">总成本</div>
+              <div class="result-value">${results.cost.totalCost.toFixed(2)}<span class="result-unit">元</span></div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">单位成本</div>
+              <div class="result-value">${results.cost.costPerSqm.toFixed(2)}<span class="result-unit">元/m²</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (results.recommendations && results.recommendations.length > 0) {
+        html += `
+          <div class="recommendations">
+            <h4>💡 建议</h4>
+            <ul>
+              ${results.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      html += `
+          <div class="export-buttons">
+            <button class="btn btn-secondary" onclick="exportCSV()">导出 CSV</button>
+            <button class="btn btn-secondary" onclick="exportMarkdown()">导出 Markdown</button>
+            <button class="btn btn-secondary" onclick="exportJSON()">导出 JSON</button>
+            <button class="btn btn-secondary" onclick="exportPNG()">导出 PNG</button>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    // Export functions
+    function exportCSV() {
+      if (!currentResults) return;
+      const r = currentResults;
+      const i = r.input;
+      
+      let csv = '项目,值,单位\n';
+      csv += `房间长度,${i.room.length},米\n`;
+      csv += `房间宽度,${i.room.width},米\n`;
+      csv += `房间高度,${i.room.height},米\n`;
+      csv += `刷顶面,${i.paintCeiling ? '是' : '否'},\n`;
+      csv += `覆盖率,${i.coverageRate},m²/L\n`;
+      csv += `涂刷遍数,${i.coats},遍\n`;
+      csv += `桶规格,${i.bucketSize},L/桶\n`;
+      csv += `\n`;
+      csv += `墙面面积,${r.areas.wall.toFixed(2)},m²\n`;
+      csv += `顶面面积,${r.areas.ceiling.toFixed(2)},m²\n`;
+      csv += `开口面积,${r.areas.openings.toFixed(2)},m²\n`;
+      csv += `净可刷面积,${r.areas.net.toFixed(2)},m²\n`;
+      csv += `\n`;
+      csv += `所需涂料,${r.paint.litersNeeded.toFixed(2)},L\n`;
+      csv += `需购买桶数,${r.paint.bucketsNeeded},桶\n`;
+      csv += `实际购买,${r.paint.totalLiters.toFixed(2)},L\n`;
+      csv += `剩余涂料,${r.paint.leftoverLiters.toFixed(2)},L\n`;
+      
+      if (r.cost) {
+        csv += `\n`;
+        csv += `总成本,${r.cost.totalCost.toFixed(2)},元\n`;
+        csv += `单位成本,${r.cost.costPerSqm.toFixed(2)},元/m²\n`;
+      }
+      
+      download(csv, 'paint-calculation.csv', 'text/csv');
+    }
+
+    function exportMarkdown() {
+      if (!currentResults) return;
+      const r = currentResults;
+      const i = r.input;
+      
+      let md = '# 油漆用量计算结果\n\n';
+      md += '## 输入参数\n\n';
+      md += `- **房间尺寸**: ${i.room.length}m × ${i.room.width}m × ${i.room.height}m\n`;
+      md += `- **刷顶面**: ${i.paintCeiling ? '是' : '否'}\n`;
+      md += `- **门**: ${i.doors.length} 个\n`;
+      md += `- **窗**: ${i.windows.length} 个\n`;
+      md += `- **覆盖率**: ${i.coverageRate} m²/L\n`;
+      md += `- **涂刷遍数**: ${i.coats} 遍\n`;
+      md += `- **桶规格**: ${i.bucketSize}L/桶\n\n`;
+      
+      md += '## 计算结果\n\n';
+      md += `- **净可刷面积**: ${r.areas.net.toFixed(2)} m²\n`;
+      md += `- **所需涂料**: ${r.paint.litersNeeded.toFixed(2)} L\n`;
+      md += `- **需购买**: ${r.paint.bucketsNeeded} 桶 (共 ${r.paint.totalLiters.toFixed(2)} L)\n`;
+      md += `- **剩余涂料**: ${r.paint.leftoverLiters.toFixed(2)} L (可额外刷约 ${r.paint.leftoverArea.toFixed(2)} m²)\n\n`;
+      
+      if (r.cost) {
+        md += '## 成本分析\n\n';
+        md += `- **总成本**: ¥${r.cost.totalCost.toFixed(2)}\n`;
+        md += `- **单位成本**: ¥${r.cost.costPerSqm.toFixed(2)}/m²\n\n`;
+      }
+      
+      if (r.recommendations.length > 0) {
+        md += '## 建议\n\n';
+        r.recommendations.forEach(rec => {
+          md += `- ${rec}\n`;
+        });
+      }
+      
+      download(md, 'paint-calculation.md', 'text/markdown');
+    }
+
+    function exportJSON() {
+      if (!currentResults) return;
+      const json = JSON.stringify(currentResults, null, 2);
+      download(json, 'paint-calculation.json', 'application/json');
+    }
+
+    function exportPNG() {
+      if (!currentResults) return;
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#f093fb');
+      gradient.addColorStop(1, '#f5576c');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // White card
+      ctx.fillStyle = 'white';
+      ctx.roundRect(60, 100, canvas.width - 120, canvas.height - 200, 20);
+      ctx.fill();
+      
+      // Title
+      ctx.fillStyle = '#1f2937';
+      ctx.font = 'bold 56px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎨 油漆桶上的平米数', canvas.width / 2, 220);
+      
+      // Subtitle
+      ctx.font = '32px Arial, sans-serif';
+      ctx.fillStyle = '#6b7280';
+      ctx.fillText('刷漆用量计算结果', canvas.width / 2, 280);
+      
+      // Results
+      const r = currentResults;
+      let y = 380;
+      
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 42px Arial, sans-serif';
+      ctx.fillStyle = '#1f2937';
+      
+      const results = [
+        { label: '净可刷面积', value: `${r.areas.net.toFixed(2)} m²` },
+        { label: '所需涂料', value: `${r.paint.litersNeeded.toFixed(2)} L` },
+        { label: '需购买', value: `${r.paint.bucketsNeeded} 桶` },
+        { label: '剩余涂料', value: `${r.paint.leftoverLiters.toFixed(2)} L` }
+      ];
+      
+      if (r.cost) {
+        results.push({ label: '总成本', value: `¥${r.cost.totalCost.toFixed(2)}` });
+        results.push({ label: '单位成本', value: `¥${r.cost.costPerSqm.toFixed(2)}/m²` });
+      }
+      
+      results.forEach(item => {
+        // Label
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '32px Arial, sans-serif';
+        ctx.fillText(item.label, 140, y);
+        
+        // Value
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'bold 42px Arial, sans-serif';
+        ctx.fillText(item.value, 140, y + 50);
+        
+        y += 120;
+      });
+      
+      // Recommendations
+      if (r.recommendations.length > 0 && y < canvas.height - 300) {
+        y += 20;
+        ctx.fillStyle = '#6b7280';
+        ctx.font = 'bold 32px Arial, sans-serif';
+        ctx.fillText('💡 建议', 140, y);
+        
+        y += 50;
+        ctx.font = '28px Arial, sans-serif';
+        r.recommendations.forEach(rec => {
+          const words = rec.split('');
+          let line = '';
+          let lineY = y;
+          
+          for (let i = 0; i < words.length; i++) {
+            const testLine = line + words[i];
+            const metrics = ctx.measureText(testLine);
+            if (metrics.width > canvas.width - 300 && i > 0) {
+              ctx.fillText(line, 160, lineY);
+              line = words[i];
+              lineY += 40;
+            } else {
+              line = testLine;
+            }
+          }
+          ctx.fillText(line, 160, lineY);
+          y = lineY + 50;
+        });
+      }
+      
+      // Footer
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '24px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('数据仅供参考 · 实际施工请咨询专业人士', canvas.width / 2, canvas.height - 120);
+      
+      // Download
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'paint-calculation.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    function download(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // CanvasRenderingContext2D.roundRect polyfill
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.lineTo(x + width - radius, y);
+        this.quadraticCurveTo(x + width, y, x + width, y + radius);
+        this.lineTo(x + width, y + height - radius);
+        this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        this.lineTo(x + radius, y + height);
+        this.quadraticCurveTo(x, y + height, x, y + height - radius);
+        this.lineTo(x, y + radius);
+        this.quadraticCurveTo(x, y, x + radius, y);
+        this.closePath();
+      };
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
